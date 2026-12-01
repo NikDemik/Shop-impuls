@@ -11,7 +11,13 @@
  *     флаги применения (application).
  *  6. Товары, исчезнувшие из API, деактивируются (active=false).
  *
- * Запуск: npm run sync
+ * Запуск: npm run sync — вручную или cron на VPS (см. README «Ежедневная синхронизация»).
+ *
+ * После синка:
+ *  7. Diff-отчёт (новые товары, изменения цен/акций, вернувшиеся, исчезнувшие)
+ *     — в лог и Telegram (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID).
+ *  8. Сброс кэша витрины через защищённый эндпоинт
+ *     (SYNC_REVALIDATE_URL + REVALIDATE_TOKEN) — сайт показывает свежие данные.
  */
 
 import { createHash } from "crypto";
@@ -19,6 +25,8 @@ import { readFileSync } from "fs";
 import path from "path";
 import { PrismaClient } from "@prisma/client";
 import { BaseApiClient, type ApiCategory, type ApiGood } from "../src/lib/base-api";
+import { effectivePriceKopecks, formatPriceShort } from "../src/lib/format";
+import { sendTelegram } from "./notify-telegram";
 
 // ---------- env ----------
 
@@ -82,6 +90,107 @@ function num(v: string | undefined): number | null {
   if (!s) return null;
   const n = Number(s);
   return Number.isFinite(n) ? n : null;
+}
+
+// ---------- diff-отчёт ----------
+
+/** Цена для отчёта: «—» если нет (цена по запросу) */
+const money = (n: number | null): string => (n == null ? "—" : formatPriceShort(n));
+
+/** Список с обрезкой: первые limit позиций + «…и ещё N» */
+function capList(names: string[], limit = 15): string {
+  const head = names
+    .slice(0, limit)
+    .map((n) => `  - ${n}`)
+    .join("\n");
+  return names.length > limit ? `${head}\n  …и ещё ${names.length - limit}` : head;
+}
+
+/** «1 цена», «2 цены», «5 цен» */
+function pluralPrices(n: number): string {
+  const m10 = n % 10;
+  const m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return "цена";
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return "цены";
+  return "цен";
+}
+
+type SyncDiff = {
+  newNames: string[];
+  priceChanges: string[];
+  saleChanges: string[];
+  reactivatedNames: string[];
+  deactivatedNames: string[];
+  /** Цены, изменившиеся менее чем на 1% (шум от пересчёта по курсу ЦБ) */
+  minorRecalcCount: number;
+};
+
+const emptyDiff = (): SyncDiff => ({
+  newNames: [],
+  priceChanges: [],
+  saleChanges: [],
+  reactivatedNames: [],
+  deactivatedNames: [],
+  minorRecalcCount: 0,
+});
+
+/** Текст отчёта об изменениях за сутки (лог + Telegram) */
+function buildReport(diff: SyncDiff, totals: string[]): string {
+  const time = new Date().toLocaleString("ru-RU", {
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  const lines: string[] = [...totals];
+
+  if (diff.newNames.length) {
+    lines.push("", `Новые товары (${diff.newNames.length}):`, capList(diff.newNames));
+  }
+  if (diff.priceChanges.length) {
+    lines.push("", `Цены изменились (${diff.priceChanges.length}):`, capList(diff.priceChanges));
+  }
+  if (diff.minorRecalcCount > 0) {
+    lines.push("", `Пересчёт по курсу ЦБ (менее 1%): ${diff.minorRecalcCount} ${pluralPrices(diff.minorRecalcCount)}`);
+  }
+  if (diff.saleChanges.length) {
+    lines.push("", `Акции (${diff.saleChanges.length}):`, capList(diff.saleChanges));
+  }
+  if (diff.reactivatedNames.length) {
+    lines.push("", `Вернулись в каталог (${diff.reactivatedNames.length}):`, capList(diff.reactivatedNames));
+  }
+  if (diff.deactivatedNames.length) {
+    lines.push("", `Исчезли из API, деактивированы (${diff.deactivatedNames.length}):`, capList(diff.deactivatedNames));
+  }
+  if (
+    !diff.newNames.length && !diff.priceChanges.length && !diff.saleChanges.length &&
+    !diff.reactivatedNames.length && !diff.deactivatedNames.length &&
+    diff.minorRecalcCount === 0
+  ) {
+    lines.push("", "Изменений нет — каталог актуален.");
+  }
+  return lines.join("\n");
+}
+
+/** Сброс кэша витрины через защищённый эндпоинт (если настроен) */
+async function notifyRevalidate(): Promise<void> {
+  const url = process.env.SYNC_REVALIDATE_URL;
+  const token = process.env.REVALIDATE_TOKEN;
+  if (!url || !token) return;
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!res.ok) {
+      console.warn(`! Revalidate ${res.status} — сайт обновится по ISR (до 1 часа)`);
+      return;
+    }
+    console.log("Кэш витрины сброшен (revalidate)");
+  } catch (e) {
+    console.warn(`! Revalidate недоступен (${String(e)}) — сайт обновится по ISR`);
+  }
 }
 
 /** Декодирование HTML-сущностей: API иногда отдаёт экранированный HTML (иногда в несколько слоёв) */
@@ -441,6 +550,32 @@ async function main(): Promise<void> {
   const usedProductSlugs = new Set<string>(
     (await prisma.product.findMany({ select: { slug: true } })).map((p) => p.slug)
   );
+
+  // Снапшот состояния до синка — для diff-отчёта (что изменилось с прошлого раза)
+  const snapshot = new Map(
+    (await prisma.product.findMany({
+      select: {
+        apiId: true,
+        name: true,
+        active: true,
+        isSale: true,
+        priceKopecks: true,
+        saleKopecks: true,
+        priceOverrideKopecks: true,
+      },
+    })).map((p) => [
+      p.apiId,
+      {
+        name: p.name,
+        active: p.active,
+        isSale: p.isSale,
+        effectiveKopecks: effectivePriceKopecks(p),
+        overridden: p.priceOverrideKopecks != null,
+      },
+    ])
+  );
+  const diff = emptyDiff();
+
   const syncedApiIds: number[] = [];
   let pricedCount = 0;
   let noPriceCount = 0;
@@ -468,6 +603,39 @@ async function main(): Promise<void> {
         : null;
     if (priceKopecks) pricedCount++;
     else noPriceCount++;
+    const isSaleNow = saleKopecks !== null;
+
+    // diff-отчёт: новый или изменившийся товар
+    const prev = snapshot.get(apiId);
+    if (!prev) {
+      diff.newNames.push(name);
+    } else {
+      if (!prev.active) diff.reactivatedNames.push(name);
+      // Ручная цена админа синком не меняется — при override цена на сайте неизменна
+      const nowKopecks = prev.overridden
+        ? prev.effectiveKopecks
+        : effectivePriceKopecks({ priceKopecks, saleKopecks });
+      if (prev.effectiveKopecks !== nowKopecks) {
+        const pct =
+          prev.effectiveKopecks && nowKopecks
+            ? Math.abs(nowKopecks - prev.effectiveKopecks) / prev.effectiveKopecks
+            : 1; // появление/исчезновение цены — всегда значимое изменение
+        if (pct >= 0.01) {
+          diff.priceChanges.push(
+            `${name}: ${money(prev.effectiveKopecks)} → ${money(nowKopecks)}`
+          );
+        } else {
+          diff.minorRecalcCount++;
+        }
+      }
+      if (prev.isSale !== isSaleNow) {
+        diff.saleChanges.push(
+          isSaleNow
+            ? `${name}: акция появилась (${money(priceKopecks)} → ${money(saleKopecks)})`
+            : `${name}: акция снята (обычная цена ${money(priceKopecks)})`
+        );
+      }
+    }
 
     const images = clean(good.images)
       .split(";")
@@ -508,7 +676,7 @@ async function main(): Promise<void> {
         priceUsd: priceUsd && priceUsd > 0 ? priceUsd : null,
         priceKopecks,
         saleKopecks,
-        isSale: saleKopecks !== null,
+        isSale: isSaleNow,
         image: clean(good.image) || null,
         images,
         files: parseFiles(good),
@@ -533,7 +701,7 @@ async function main(): Promise<void> {
         priceUsd: priceUsd && priceUsd > 0 ? priceUsd : null,
         priceKopecks,
         saleKopecks,
-        isSale: saleKopecks !== null,
+        isSale: isSaleNow,
         image: clean(good.image) || null,
         images,
         files: parseFiles(good),
@@ -551,10 +719,17 @@ async function main(): Promise<void> {
   }
 
   // 6. Деактивация товаров, исчезнувших из API
-  const deactivated = await prisma.product.updateMany({
+  const gone = await prisma.product.findMany({
     where: { apiId: { notIn: syncedApiIds }, active: true },
-    data: { active: false },
+    select: { name: true },
   });
+  if (gone.length) {
+    await prisma.product.updateMany({
+      where: { apiId: { notIn: syncedApiIds }, active: true },
+      data: { active: false },
+    });
+  }
+  diff.deactivatedNames.push(...gone.map((p) => p.name));
 
   await prisma.setting.upsert({
     where: { key: "synced_at" },
@@ -564,17 +739,36 @@ async function main(): Promise<void> {
 
   const totalProducts = await prisma.product.count();
   const totalSeries = await prisma.series.count();
+  const duration = ((Date.now() - t0) / 1000).toFixed(1);
 
   console.log("== Готово ==");
   console.log(`Серий: ${totalSeries}, товаров в базе: ${totalProducts}`);
   console.log(`С ценой: ${pricedCount}, по запросу: ${noPriceCount}`);
-  console.log(`Деактивировано (исчезли из API): ${deactivated.count}`);
-  console.log(`Время: ${((Date.now() - t0) / 1000).toFixed(1)} c`);
+  console.log(`Деактивировано (исчезли из API): ${gone.length}`);
+  console.log(`Время: ${duration} c`);
+
+  // 7. Отчёт об изменениях: лог + Telegram
+  const report = buildReport(diff, [
+    `✅ Синк ИМПУЛЬС ${new Date().toLocaleString("ru-RU", {
+      day: "2-digit",
+      month: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    })} — ${duration} c`,
+    `Курс ЦБ: ${rate.toFixed(2).replace(".", ",")} ₽/USD`,
+    `Товаров: ${totalProducts} (с ценой ${pricedCount}, по запросу ${noPriceCount})`,
+  ]);
+  console.log("\n" + report);
+  if (await sendTelegram(report)) console.log("Отчёт отправлен в Telegram");
+
+  // 8. Сброс кэша витрины (если SYNC_REVALIDATE_URL настроен)
+  await notifyRevalidate();
 }
 
 main()
-  .catch((e) => {
+  .catch(async (e) => {
     console.error("Синхронизация прервана:", e);
+    await sendTelegram(`❌ Синк ИМПУЛЬС упал:\n${String(e).slice(0, 800)}`);
     process.exitCode = 1;
   })
   .finally(() => prisma.$disconnect());
