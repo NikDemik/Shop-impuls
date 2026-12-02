@@ -10,7 +10,7 @@ import CompareButton from "@/components/CompareButton";
 import JsonLd from "@/components/JsonLd";
 import { formatKva, formatPrice, formatPriceShort, effectivePriceKopecks } from "@/lib/format";
 import { FILE_CAT_LABELS } from "@/lib/format";
-import { baseAssetUrl, breadcrumbLd, SITE_URL } from "@/lib/seo";
+import { baseAssetUrl, breadcrumbLd, SITE_EMAIL, SITE_URL } from "@/lib/seo";
 import { IconArrowRight, IconBolt, IconDownload, IconFile, IconShield, IconTruck } from "@/components/icons";
 
 type Params = Promise<{ slug: string }>;
@@ -308,7 +308,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                     Запросить цену <IconArrowRight className="h-4 w-4" />
                   </Link>
                   <a
-                    href="mailto:sales@impuls-ups.ru?subject=Запрос цены"
+                    href={`mailto:${SITE_EMAIL}?subject=Запрос цены`}
                     className="flex items-center justify-center gap-2 border border-line px-6 py-3.5 text-sm font-semibold text-ink transition hover:border-accent-400 hover:text-accent-600"
                   >
                     Отправить заявку

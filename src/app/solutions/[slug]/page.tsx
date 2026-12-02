@@ -6,7 +6,7 @@ import JsonLd from "@/components/JsonLd";
 import TextPageLayout from "@/components/TextPageLayout";
 import SideNav from "@/components/SideNav";
 import ProductCard from "@/components/ProductCard";
-import { breadcrumbLd } from "@/lib/seo";
+import { breadcrumbLd, SITE_PHONE, SITE_PHONE_HREF } from "@/lib/seo";
 import { effectivePriceKopecks } from "@/lib/format";
 import { getSolution, SOLUTIONS } from "@/lib/solutions";
 
@@ -170,8 +170,8 @@ export default async function SolutionPage({ params }: { params: Params }) {
             подберёт модель и подготовит коммерческое предложение в течение рабочего дня.
           </p>
           <div className="mt-4 flex flex-wrap gap-3 text-sm">
-            <a href="tel:+78005051010" className="bg-accent-400 px-5 py-2.5 font-bold text-brand-950 transition hover:bg-accent-300">
-              8 800 505-10-10
+            <a href={SITE_PHONE_HREF} className="bg-accent-400 px-5 py-2.5 font-bold text-brand-950 transition hover:bg-accent-300">
+              {SITE_PHONE}
             </a>
             <Link href="/catalog" className="border border-white/20 px-5 py-2.5 font-semibold transition hover:border-accent-400 hover:text-accent-400">
               Перейти в каталог

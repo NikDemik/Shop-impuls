@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import PageShell, { PageList } from "@/components/PageShell";
+import { SITE_ADDRESS } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Оплата и доставка",
@@ -38,7 +39,7 @@ export default function DeliveryPage() {
           title: "Самовывоз",
           content: (
             <p>
-              Москва, ул. Электрозаводская, д. 21, стр. 4 — склад и шоурум. Забрать заказ можно
+              {SITE_ADDRESS} — склад и шоурум. Забрать заказ можно
               в будни с 9:00 до 18:00, резерв на складе хранится до 5 рабочих дней.
             </p>
           ),

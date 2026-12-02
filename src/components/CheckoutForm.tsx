@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useCart, cartSubtotal } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
+import { SITE_ADDRESS } from "@/lib/seo";
 
 type Props = {
   user: {
@@ -154,7 +155,7 @@ export default function CheckoutForm({ user }: Props) {
           <div className="mt-4 space-y-3">
             {(
               [
-                { v: "pickup", t: "Самовывоз со склада", d: "Москва, ул. Электрозаводская, д. 21, стр. 4 · бесплатно, в день оплаты" },
+                { v: "pickup", t: "Самовывоз со склада", d: `${SITE_ADDRESS} · бесплатно, в день оплаты` },
                 { v: "tc", t: "Транспортная компания", d: "До терминала ТК в вашем городе · по тарифам перевозчика" },
               ] as const
             ).map((o) => (

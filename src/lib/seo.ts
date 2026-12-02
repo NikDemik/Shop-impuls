@@ -6,10 +6,22 @@ export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 export const SITE_NAME = "ИМПУЛЬС Маркет";
 export const SITE_TITLE = "ИМПУЛЬС — источники бесперебойного питания";
-export const SITE_EMAIL = "sales@impuls-ups.ru";
-export const SITE_PHONE = "+7 800 505-10-10";
-export const SITE_PHONE_HREF = "tel:+78005051010";
-export const SITE_ADDRESS = "Москва, ул. Электрозаводская, д. 21, стр. 4";
+export const SITE_EMAIL = "zakaz@b2b-ups.ru";
+export const SITE_ADMIN_EMAIL = "admin@b2b-ups.ru";
+// Источник телефона: /opt/project/data/Телефоны Альпарк.xlsx (направление ИБП), проверено 2026-12-01
+export const SITE_PHONE = "+7 (499) 322-77-09";
+export const SITE_PHONE_HREF = "tel:+74993227709";
+export const SITE_ADDRESS =
+  "г. Долгопрудный, Лихачевский проспект, д. 46, строение 1, этаж 3, помещение №8";
+
+/** Основные реквизиты компании (источник: docs/legal/requisites.json) */
+export const COMPANY_REQUISITES = {
+  name: "ООО «Альпарк»",
+  inn: "5008059809",
+  ogrn: "1125047017260",
+  legalAddress:
+    "Московская обл., г. Долгопрудный, Лихачевский проспект, д. 46, строение 1, этаж 3, помещение №8",
+} as const;
 
 /** Базовый адрес площадки-источника (изображения и файлы товаров) */
 export const BASE_HOST = "https://base.sstmk.ru";
@@ -46,8 +58,9 @@ export function organizationLd() {
   const address = {
     "@type": "PostalAddress",
     addressCountry: "RU",
-    addressLocality: "Москва",
-    streetAddress: "ул. Электрозаводская, д. 21, стр. 4",
+    addressRegion: "Московская область",
+    addressLocality: "г. Долгопрудный",
+    streetAddress: "Лихачевский проспект, д. 46, строение 1, этаж 3, помещение №8",
   };
   return [
     {

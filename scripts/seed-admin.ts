@@ -25,7 +25,7 @@ loadEnv();
 
 const prisma = new PrismaClient();
 
-const ADMIN_EMAIL = "admin@impuls-ups.ru";
+const ADMIN_EMAIL = "admin@b2b-ups.ru";
 const ADMIN_PASSWORD = "admin123";
 
 async function main(): Promise<void> {

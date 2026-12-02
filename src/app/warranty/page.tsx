@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import PageShell, { PageList } from "@/components/PageShell";
+import { SITE_EMAIL, SITE_PHONE } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Гарантия и сервис",
@@ -55,8 +56,8 @@ export default function WarrantyPage() {
             <p>
               Помогаем с подбором ИБП под нагрузку и временем автономии, расчётом ёмкости
               внешних батарейных кабинетов, мониторингом по SNMP и интеграцией с системами
-              NMS. Консультации инженеров — по телефону 8 800 505-10-10 и на почту
-              sales@impuls-ups.ru, пн–пт 9:00–18:00.
+              NMS. Консультации инженеров — по телефону {SITE_PHONE} и на почту{" "}
+              {SITE_EMAIL}, пн–пт 9:00–18:00.
             </p>
           ),
         },

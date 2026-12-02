@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import PageShell from "@/components/PageShell";
+import { SITE_EMAIL } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Политика конфиденциальности",
@@ -57,7 +58,7 @@ export default function PrivacyPage() {
             <p>
               Вы вправе запросить сведения об обработке ваших данных, их исправление
               или удаление, а также отозвать согласие на обработку, направив запрос
-              на почту sales@impuls-ups.ru. Согласие на обработку данных пользователь
+              на почту {SITE_EMAIL}. Согласие на обработку данных пользователь
               даёт при регистрации на сайте.
             </p>
           ),

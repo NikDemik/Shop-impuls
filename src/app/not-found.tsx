@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SITE_PHONE } from "@/lib/seo";
 
 export const metadata = { title: "Страница не найдена" };
 
@@ -12,7 +13,7 @@ export default function NotFound() {
       <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">
         Возможно, модель обновилась в каталоге или ссылка устарела.
         Найдите нужный ИБП в каталоге — или позвоните нам, поможем
-        с подбором: 8 800 505-10-10.
+        с подбором: {SITE_PHONE}.
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link

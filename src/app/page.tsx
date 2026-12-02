@@ -12,6 +12,7 @@ import {
 } from "@/components/icons";
 import { SOLUTIONS } from "@/lib/solutions";
 import { effectivePriceKopecks } from "@/lib/format";
+import { SITE_ADDRESS, SITE_EMAIL, SITE_PHONE, SITE_PHONE_HREF } from "@/lib/seo";
 
 export const metadata: Metadata = {
   description:
@@ -33,7 +34,7 @@ const SOLUTION_CARDS = SOLUTIONS.map((s, i) => ({
   desc: s.lead.split(":")[0].split(".")[0] + ".",
 }));
 
-/** Товары для слайда 03 hero-слайдера: rack / tower / компакт, в этом порядке */
+/** Товары для слайда 01 hero-слайдера: rack / tower / компакт, в этом порядке */
 const HERO_PRODUCT_SLUGS = ["slim-500", "master-600", "yunior-600-0-6-kva"];
 
 export default async function HomePage() {
@@ -48,7 +49,7 @@ export default async function HomePage() {
 
   const heroFound = await prisma.product.findMany({
     where: { active: true, slug: { in: HERO_PRODUCT_SLUGS } },
-    select: { slug: true, name: true, powerKva: true, image: true, priceKopecks: true },
+    select: { slug: true, name: true, powerKva: true, image: true },
   });
   // Порядок фиксированный (СЛИМ → МАСТЕР → ЮНИОР); товар без фото не показываем
   const heroProducts: HeroProduct[] = HERO_PRODUCT_SLUGS.map((slug) =>
@@ -67,7 +68,7 @@ export default async function HomePage() {
 
   return (
     <div>
-      {/* ─── HERO: слайдер из 3 баннеров ─── */}
+      {/* ─── HERO: слайдер из 2 баннеров ─── */}
       <HeroSlider products={heroProducts} />
 
       {/* ─── РЕШЕНИЯ ─── */}
@@ -300,21 +301,21 @@ export default async function HomePage() {
                 <div className="mt-5 space-y-5">
                   <div>
                     <div className="text-xs text-paper/45">Отдел продаж</div>
-                    <a href="tel:+78005051010" className="section-num mt-1 block text-3xl transition hover:text-accent-400">
-                      8 800 505-10-10
+                    <a href={SITE_PHONE_HREF} className="section-num mt-1 block text-3xl transition hover:text-accent-400">
+                      {SITE_PHONE}
                     </a>
-                    <div className="text-xs text-paper/45">звонок по России бесплатный, пн–пт 9:00–18:00</div>
+                    <div className="text-xs text-paper/45">пн–пт 9:00–18:00</div>
                   </div>
                   <div className="border-t border-white/10 pt-5">
                     <div className="text-xs text-paper/45">E-mail</div>
-                    <a href="mailto:sales@impuls-ups.ru" className="mt-1 block text-lg font-bold transition hover:text-accent-400">
-                      sales@impuls-ups.ru
+                    <a href={`mailto:${SITE_EMAIL}`} className="mt-1 block text-lg font-bold transition hover:text-accent-400">
+                      {SITE_EMAIL}
                     </a>
                   </div>
                   <div className="border-t border-white/10 pt-5">
                     <div className="text-xs text-paper/45">Склад и шоурум</div>
                     <div className="mt-1 text-sm text-paper/75">
-                      Москва, ул. Электрозаводская, д. 21, стр. 4
+                      {SITE_ADDRESS}
                     </div>
                   </div>
                 </div>

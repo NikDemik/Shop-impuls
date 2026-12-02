@@ -44,12 +44,16 @@ export default function RevealProvider() {
       { threshold: 0, rootMargin: "0px 0px -40px 0px" }
     );
 
-    for (const el of els) {
-      if (el.classList.contains("is-visible")) continue;
+    const observeElement = (el: HTMLElement) => {
+      if (el.classList.contains("is-visible") || pending.has(el)) return;
       const delay = el.dataset.revealDelay;
       if (delay) el.style.setProperty("--reveal-delay", `${parseInt(delay, 10) || 0}ms`);
       pending.add(el);
       io.observe(el);
+    };
+
+    for (const el of els) {
+      observeElement(el);
     }
 
     // Элементы выше вьюпорта (пропущенные при мгновенных прыжках) — сразу видимы
@@ -73,9 +77,31 @@ export default function RevealProvider() {
     revealPassed();
     window.addEventListener("scroll", onScroll, { passive: true });
 
+    // Наблюдаем за динамически добавленными элементами (фильтры, сортировка, пагинация)
+    const mo = new MutationObserver((mutations) => {
+      let added = false;
+      for (const m of mutations) {
+        for (const node of m.addedNodes) {
+          if (!(node instanceof HTMLElement)) continue;
+          if (node.hasAttribute("data-reveal")) {
+            observeElement(node);
+            added = true;
+          }
+          const nested = node.querySelectorAll<HTMLElement>("[data-reveal]");
+          if (nested.length) {
+            nested.forEach(observeElement);
+            added = true;
+          }
+        }
+      }
+      if (added) revealPassed();
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+
     return () => {
       window.removeEventListener("scroll", onScroll);
       if (raf) cancelAnimationFrame(raf);
+      mo.disconnect();
       io.disconnect();
     };
   }, [pathname]);
