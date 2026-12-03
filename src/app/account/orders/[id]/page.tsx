@@ -42,9 +42,7 @@ export default async function AccountOrderDetail({
             <div className="font-bold">Заказ {order.number} принят!</div>
             <div className="mt-1 text-sm text-muted">
               Менеджер свяжется с вами по телефону {order.phone} для подтверждения.
-              {order.payment === "invoice"
-                ? " Счёт на оплату будет направлен на указанный e-mail."
-                : ""}
+              Счёт на оплату будет направлен на указанный e-mail.
             </div>
           </div>
         </div>

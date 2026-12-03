@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/seo";
 import { SOLUTIONS } from "@/lib/solutions";
 import { KB_ARTICLES } from "@/lib/kb";
+import { LEGAL_DOCS } from "@/lib/legal-docs";
 
 export const revalidate = 3600;
 
@@ -26,6 +27,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/delivery`, changeFrequency: "monthly", priority: 0.4 },
     { url: `${SITE_URL}/warranty`, changeFrequency: "monthly", priority: 0.4 },
     { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${SITE_URL}/about/legal`, changeFrequency: "monthly", priority: 0.4 },
+    ...LEGAL_DOCS.map<MetadataRoute.Sitemap[number]>((doc) => ({
+      url: `${SITE_URL}/about/legal/${doc.slug}`,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    })),
     { url: `${SITE_URL}/contacts`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${SITE_URL}/privacy`, changeFrequency: "yearly", priority: 0.2 },
   ];

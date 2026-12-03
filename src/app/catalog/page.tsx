@@ -39,6 +39,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
   };
 
   const seriesSlugs = get("series")?.split(",").filter(Boolean) ?? [];
+  const q = get("q")?.trim() ?? "";
   const type = get("type"); // on-line | line-interactive
   const pmin = parseFloat(get("pmin") ?? "");
   const pmax = parseFloat(get("pmax") ?? "");
@@ -48,6 +49,18 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
 
   const where: Prisma.ProductWhereInput = { active: true };
   if (seriesSlugs.length) where.series = { slug: { in: seriesSlugs } };
+  if (q) {
+    where.AND = [
+      {
+        OR: [
+          { name: { contains: q, mode: "insensitive" } },
+          { article: { contains: q, mode: "insensitive" } },
+          { type: { contains: q, mode: "insensitive" } },
+          { series: { name: { contains: q, mode: "insensitive" } } },
+        ],
+      },
+    ];
+  }
   if (type === "on-line") where.type = { contains: "двойного преобразования" };
   if (type === "line-interactive") where.type = { contains: "линейно-интерактивный" };
   if (!Number.isNaN(pmin) || !Number.isNaN(pmax)) {
@@ -124,7 +137,23 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="heading-caps text-3xl sm:text-5xl" data-reveal="heading">Каталог ИБП ИМПУЛЬС</h1>
-          <p className="mt-2 text-sm text-muted" data-reveal="up" data-reveal-delay="80">Найдено {total} моделей · цены в рублях</p>
+          <p className="mt-2 text-sm text-muted" data-reveal="up" data-reveal-delay="80">
+            {q ? (
+              <>
+                Поиск «<span className="font-semibold text-ink">{q}</span>» ·{" "}
+              </>
+            ) : null}
+            Найдено {total} моделей · цены в рублях
+            {q ? (
+              <>
+                {" "}
+                ·{" "}
+                <Link href={qs({ q: undefined, page: undefined })} className="text-accent-600 underline hover:text-accent-500">
+                  Сбросить поиск
+                </Link>
+              </>
+            ) : null}
+          </p>
         </div>
         <SortSelect current={sort} qs={qs} />
       </div>

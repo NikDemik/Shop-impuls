@@ -37,6 +37,8 @@ const SOLUTION_CARDS = SOLUTIONS.map((s, i) => ({
 /** Товары для слайда 01 hero-слайдера: rack / tower / компакт, в этом порядке */
 const HERO_PRODUCT_SLUGS = ["slim-500", "master-600", "yunior-600-0-6-kva"];
 
+import { getSeriesIllustration } from "@/lib/seriesImages";
+
 export default async function HomePage() {
   const seriesList = await prisma.series.findMany({
     orderBy: { sortOrder: "asc" },
@@ -135,7 +137,9 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {homeSeries.map((s, i) => (
+            {homeSeries.map((s, i) => {
+              const illustration = getSeriesIllustration(s.slug);
+              return (
               <Link
                 key={s.id}
                 href={`/catalog/${s.slug}`}
@@ -143,16 +147,27 @@ export default async function HomePage() {
                 data-reveal="up"
                 data-reveal-delay={(i % 4) * 60}
               >
-                <div className="flex h-24 items-center justify-center">
-                  <svg viewBox="0 0 40 12" className="h-10 w-32 transition group-hover:scale-105" fill="none" aria-hidden="true">
-                    <path
-                      d="M1 7h5l1.5-4.5 3 9 2.5-7 1.5 3H39"
-                      stroke="#f28232"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
+                <div className="flex h-28 items-center justify-center">
+                  {illustration ? (
+                    <img
+                      src={illustration}
+                      alt={`ИБП ИМПУЛЬС серия ${s.name}`}
+                      width={112}
+                      height={112}
+                      loading="lazy"
+                      className="h-28 w-28 rounded object-contain transition group-hover:scale-105"
                     />
-                  </svg>
+                  ) : (
+                    <svg viewBox="0 0 40 12" className="h-10 w-32 transition group-hover:scale-105" fill="none" aria-hidden="true">
+                      <path
+                        d="M1 7h5l1.5-4.5 3 9 2.5-7 1.5 3H39"
+                        stroke="#f28232"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
                 </div>
                 <div className="heading-caps mt-4 text-base">{s.name}</div>
                 <div className="mt-1 line-clamp-2 text-xs text-paper/50">{s.tagline}</div>
@@ -165,7 +180,8 @@ export default async function HomePage() {
                   <span className="text-paper/45">{s._count.products} моделей →</span>
                 </div>
               </Link>
-            ))}
+              );
+            })}
           </div>
 
           {hasMoreSeries && (
@@ -263,8 +279,8 @@ export default async function HomePage() {
                   Работаем по договору, отгружаем со склада
                 </h2>
                 <p className="mt-4 max-w-lg text-sm leading-relaxed text-paper/65" data-reveal="up" data-reveal-delay="160">
-                  Регистрация для юридических лиц открывает безналичную оплату по счёту,
-                  скидка 5% на заказы и персональный менеджер. Отгрузка в день оплаты
+                  Регистрация для юридических лиц и ИП открывает безналичную оплату по счёту,
+                  скидку 5% на заказы и персонального менеджера. Отгрузка в день оплаты
                   или доставка транспортной компанией.
                 </p>
                 <ul className="mt-6 space-y-2.5 text-sm text-paper/75">
@@ -301,10 +317,10 @@ export default async function HomePage() {
                 <div className="mt-5 space-y-5">
                   <div>
                     <div className="text-xs text-paper/45">Отдел продаж</div>
-                    <a href={SITE_PHONE_HREF} className="section-num mt-1 block text-3xl transition hover:text-accent-400">
+                    <a href={SITE_PHONE_HREF} className="section-num mt-1.5 block text-3xl leading-none transition hover:text-accent-400">
                       {SITE_PHONE}
                     </a>
-                    <div className="text-xs text-paper/45">пн–пт 9:00–18:00</div>
+                    <div className="mt-2 text-xs text-paper/45">пн–пт 9:00–18:00</div>
                   </div>
                   <div className="border-t border-white/10 pt-5">
                     <div className="text-xs text-paper/45">E-mail</div>

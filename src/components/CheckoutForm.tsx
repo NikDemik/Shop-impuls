@@ -25,7 +25,6 @@ export default function CheckoutForm({ user }: Props) {
   const clear = useCart((s) => s.clear);
   const [pending, startTransition] = useTransition();
 
-  const [type, setType] = useState<"B2C" | "B2B">(user.accountType);
   const [customerName, setCustomerName] = useState(user.name);
   const [phone, setPhone] = useState(user.phone ?? "");
   const [email, setEmail] = useState(user.email);
@@ -34,12 +33,11 @@ export default function CheckoutForm({ user }: Props) {
   const [city, setCity] = useState(user.city ?? "");
   const [address, setAddress] = useState(user.address ?? "");
   const [delivery, setDelivery] = useState<"pickup" | "tc">("pickup");
-  const [payment, setPayment] = useState<"card" | "receipt" | "invoice">(user.accountType === "B2B" ? "invoice" : "card");
   const [comment, setComment] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const subtotal = cartSubtotal(items);
-  const discount = type === "B2B" ? Math.round(subtotal * 0.05) : 0;
+  const discount = Math.round(subtotal * 0.05);
   const total = subtotal - discount;
 
   const submit = (e: React.FormEvent) => {
@@ -50,7 +48,7 @@ export default function CheckoutForm({ user }: Props) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          type,
+          type: "B2B",
           customerName,
           phone,
           email,
@@ -59,7 +57,7 @@ export default function CheckoutForm({ user }: Props) {
           city,
           address,
           delivery,
-          payment,
+          payment: "invoice",
           comment,
           items: items.map((i) => ({ code: i.code, qty: i.qty })),
         }),
@@ -91,38 +89,13 @@ export default function CheckoutForm({ user }: Props) {
   return (
     <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
       <div className="space-y-6">
-        {/* Тип покупателя */}
+        {/* Покупатель (юридическое лицо или ИП) */}
         <section className="border border-line bg-white p-6">
-          <h2 className="text-lg font-bold">1. Покупатель</h2>
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            {(
-              [
-                { v: "B2C", t: "Физическое лицо", d: "Оплата картой или при получении" },
-                { v: "B2B", t: "Организация", d: "Счёт на оплату, скидка 5%" },
-              ] as const
-            ).map((o) => (
-              <button
-                key={o.v}
-                type="button"
-                onClick={() => {
-                  setType(o.v);
-                  setPayment(o.v === "B2B" ? "invoice" : "card");
-                }}
-                className={`border p-4 text-left transition ${
-                  type === o.v
-                    ? "border-accent-400 bg-accent-400/5"
-                    : "border-line hover:border-accent-400/50"
-                }`}
-              >
-                <div className="text-sm font-bold">{o.t}</div>
-                <div className="mt-1 text-xs text-muted">{o.d}</div>
-              </button>
-            ))}
-          </div>
+          <h2 className="text-lg font-bold">1. Покупатель (юридическое лицо или ИП)</h2>
 
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <label className="block">
-              <span className="text-xs font-semibold text-muted">Имя и фамилия *</span>
+              <span className="text-xs font-semibold text-muted">Контактное лицо (Имя и фамилия) *</span>
               <input required value={customerName} onChange={(e) => setCustomerName(e.target.value)} className={`mt-1.5 ${inputCls}`} />
             </label>
             <label className="block">
@@ -135,18 +108,16 @@ export default function CheckoutForm({ user }: Props) {
             </label>
           </div>
 
-          {type === "B2B" && (
-            <div className="mt-5 grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
-              <label className="block">
-                <span className="text-xs font-semibold text-muted">Наименование организации *</span>
-                <input required value={companyName} onChange={(e) => setCompanyName(e.target.value)} className={`mt-1.5 ${inputCls}`} />
-              </label>
-              <label className="block">
-                <span className="text-xs font-semibold text-muted">ИНН *</span>
-                <input required value={inn} onChange={(e) => setInn(e.target.value)} className={`mt-1.5 ${inputCls}`} />
-              </label>
-            </div>
-          )}
+          <div className="mt-5 grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
+            <label className="block">
+              <span className="text-xs font-semibold text-muted">Наименование организации или ИП *</span>
+              <input required value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="ООО «...» или ИП ..." className={`mt-1.5 ${inputCls}`} />
+            </label>
+            <label className="block">
+              <span className="text-xs font-semibold text-muted">ИНН *</span>
+              <input required value={inn} onChange={(e) => setInn(e.target.value)} className={`mt-1.5 ${inputCls}`} />
+            </label>
+          </div>
         </section>
 
         {/* Доставка */}
@@ -197,36 +168,11 @@ export default function CheckoutForm({ user }: Props) {
         {/* Оплата */}
         <section className="border border-line bg-white p-6">
           <h2 className="text-lg font-bold">3. Оплата</h2>
-          <div className="mt-4 space-y-3">
-            {(type === "B2B"
-              ? [
-                  { v: "invoice", t: "Счёт на оплату", d: "Безналичный расчёт по счёту, отгрузка после поступления средств" },
-                  { v: "card", t: "Банковской картой онлайн", d: "Оплата на сайте после подтверждения заказа" },
-                ]
-              : [
-                  { v: "card", t: "Банковской картой онлайн", d: "Оплата на сайте после подтверждения заказа" },
-                  { v: "receipt", t: "При получении", d: "Наличными или картой при самовывозе / доставке" },
-                ]
-            ).map((o) => (
-              <label
-                key={o.v}
-                className={`flex cursor-pointer items-start gap-3 border p-4 transition ${
-                  payment === o.v ? "border-accent-400 bg-accent-400/5" : "border-line hover:border-accent-400/50"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="payment"
-                  checked={payment === o.v}
-                  onChange={() => setPayment(o.v as typeof payment)}
-                  className="mt-0.5 h-4 w-4 accent-accent-500"
-                />
-                <span>
-                  <span className="block text-sm font-bold">{o.t}</span>
-                  <span className="mt-0.5 block text-xs text-muted">{o.d}</span>
-                </span>
-              </label>
-            ))}
+          <div className="mt-4 border border-accent-400 bg-accent-400/5 p-4">
+            <div className="text-sm font-bold">По выставленному счёту</div>
+            <div className="mt-0.5 text-xs text-muted">
+              Безналичный расчёт по счёту для юридических лиц и ИП, отгрузка после поступления средств
+            </div>
           </div>
 
           <label className="mt-5 block">

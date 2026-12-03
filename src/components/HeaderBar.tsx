@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import type { SessionPayload } from "@/lib/auth";
 import { Logo, IconUser } from "@/components/icons";
 import CartLinkClient from "@/components/CartLinkClient";
 import CatalogMenu, { type CatalogCategory } from "@/components/CatalogMenu";
+import HeaderSearch from "@/components/HeaderSearch";
 import { logoutAction } from "@/actions/auth";
 
 /**
@@ -90,6 +91,15 @@ export default function HeaderBar({
               <span className="hidden sm:block">Войти</span>
             </Link>
           )}
+        </div>
+      </div>
+
+      {/* Вторая строка хедера: полноразмерная строка поиска */}
+      <div className="border-t border-white/10">
+        <div className="mx-auto max-w-site px-4 py-2 sm:px-6 lg:px-8">
+          <Suspense fallback={<div className="h-9 w-full bg-brand-900/50" />}>
+            <HeaderSearch />
+          </Suspense>
         </div>
       </div>
     </header>

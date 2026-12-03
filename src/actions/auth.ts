@@ -16,7 +16,7 @@ export async function registerAction(
   const phone = String(formData.get("phone") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
-  const accountType = formData.get("accountType") === "B2B" ? "B2B" : "B2C";
+  const accountType = "B2B" as const;
   const companyName = String(formData.get("companyName") ?? "").trim();
   const inn = String(formData.get("inn") ?? "").trim();
   const next = String(formData.get("next") ?? "/account");
@@ -25,8 +25,8 @@ export async function registerAction(
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Некорректный e-mail" };
   if (password.length < 6) return { error: "Пароль должен быть не короче 6 символов" };
   if (password !== confirm) return { error: "Пароли не совпадают" };
-  if (accountType === "B2B" && !companyName)
-    return { error: "Укажите название организации" };
+  if (!companyName)
+    return { error: "Укажите название организации или ИП" };
 
   const exists = await prisma.user.findUnique({ where: { email } });
   if (exists) return { error: "Пользователь с таким e-mail уже зарегистрирован" };
@@ -38,8 +38,8 @@ export async function registerAction(
       name,
       phone: phone || null,
       accountType,
-      companyName: accountType === "B2B" ? companyName : null,
-      inn: accountType === "B2B" ? inn || null : null,
+      companyName,
+      inn: inn || null,
     },
   });
 
@@ -92,7 +92,7 @@ export async function updateProfileAction(
 
   const name = String(formData.get("name") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim();
-  const accountType = formData.get("accountType") === "B2B" ? "B2B" : "B2C";
+  const accountType = "B2B" as const;
   const companyName = String(formData.get("companyName") ?? "").trim();
   const inn = String(formData.get("inn") ?? "").trim();
   const city = String(formData.get("city") ?? "").trim();
@@ -109,8 +109,8 @@ export async function updateProfileAction(
       name,
       phone: phone || null,
       accountType,
-      companyName: accountType === "B2B" ? companyName || null : null,
-      inn: accountType === "B2B" ? inn || null : null,
+      companyName: companyName || null,
+      inn: inn || null,
       city: city || null,
       address: address || null,
       ...(newPassword ? { passwordHash: await bcrypt.hash(newPassword, 10) } : {}),

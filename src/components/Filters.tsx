@@ -32,6 +32,8 @@ export default function Filters({ seriesList }: { seriesList: SeriesOpt[] }) {
     if (minPower) params.set("pmin", minPower);
     if (maxPower) params.set("pmax", maxPower);
     if (priced) params.set("priced", "1");
+    const q = sp.get("q");
+    if (q) params.set("q", q);
     const sort = sp.get("sort");
     if (sort) params.set("sort", sort);
     router.push(`/catalog${params.toString() ? `?${params}` : ""}`);

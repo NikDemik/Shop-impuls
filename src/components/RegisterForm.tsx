@@ -1,47 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { registerAction, type FormState } from "@/actions/auth";
 
 const inputCls =
   "w-full border border-line bg-white px-4 py-3 text-sm outline-none transition focus:border-accent-400";
 
-export default function RegisterForm({ next, defaultB2B }: { next: string; defaultB2B: boolean }) {
+export default function RegisterForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(registerAction, {});
-  const [type, setType] = useState<"B2C" | "B2B">(defaultB2B ? "B2B" : "B2C");
 
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="next" value={next} />
+      <input type="hidden" name="accountType" value="B2B" />
 
-      <div className="grid grid-cols-2 gap-3">
-        {(
-          [
-            { v: "B2C", t: "Физическое лицо" },
-            { v: "B2B", t: "Организация" },
-          ] as const
-        ).map((o) => (
-          <button
-            key={o.v}
-            type="button"
-            onClick={() => setType(o.v)}
-            className={`border p-3.5 text-sm font-bold transition ${
-              type === o.v ? "border-accent-400 bg-accent-400/5" : "border-line hover:border-accent-400/50"
-            }`}
-          >
-            {o.t}
-          </button>
-        ))}
-      </div>
-      <input type="hidden" name="accountType" value={type} />
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block">
-          <span className="text-xs font-semibold text-muted">Имя и фамилия *</span>
-          <input name="name" required className={`mt-1.5 ${inputCls}`} />
+      <div className="grid items-end gap-4 sm:grid-cols-2">
+        <label className="flex flex-col">
+          <span className="text-xs font-semibold text-muted">Контактное лицо *</span>
+          <input name="name" required placeholder="Имя и фамилия" className={`mt-1.5 ${inputCls}`} />
         </label>
-        <label className="block">
+        <label className="flex flex-col">
           <span className="text-xs font-semibold text-muted">Телефон</span>
           <input name="phone" placeholder="+7 (___) ___-__-__" className={`mt-1.5 ${inputCls}`} />
         </label>
@@ -52,25 +31,23 @@ export default function RegisterForm({ next, defaultB2B }: { next: string; defau
         <input name="email" type="email" required className={`mt-1.5 ${inputCls}`} />
       </label>
 
-      {type === "B2B" && (
-        <div className="grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
-          <label className="block">
-            <span className="text-xs font-semibold text-muted">Организация *</span>
-            <input name="companyName" required={type === "B2B"} className={`mt-1.5 ${inputCls}`} />
-          </label>
-          <label className="block">
-            <span className="text-xs font-semibold text-muted">ИНН</span>
-            <input name="inn" className={`mt-1.5 ${inputCls}`} />
-          </label>
-        </div>
-      )}
+      <div className="grid items-end gap-4 border-t border-line pt-4 sm:grid-cols-2">
+        <label className="flex flex-col">
+          <span className="text-xs font-semibold text-muted">Организация или ИП *</span>
+          <input name="companyName" required placeholder="ООО «...» или ИП ..." className={`mt-1.5 ${inputCls}`} />
+        </label>
+        <label className="flex flex-col">
+          <span className="text-xs font-semibold text-muted">ИНН</span>
+          <input name="inn" className={`mt-1.5 ${inputCls}`} />
+        </label>
+      </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block">
+      <div className="grid items-end gap-4 sm:grid-cols-2">
+        <label className="flex flex-col">
           <span className="text-xs font-semibold text-muted">Пароль *</span>
           <input name="password" type="password" required minLength={6} className={`mt-1.5 ${inputCls}`} />
         </label>
-        <label className="block">
+        <label className="flex flex-col">
           <span className="text-xs font-semibold text-muted">Повторите пароль *</span>
           <input name="confirm" type="password" required minLength={6} className={`mt-1.5 ${inputCls}`} />
         </label>

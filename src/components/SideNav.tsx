@@ -9,7 +9,15 @@ export type SideNavItem = { href: string; title: string };
 export default function SideNav({ title, items }: { title: string; items: SideNavItem[] }) {
   const pathname = usePathname();
   const isActive = (href: string) =>
-    pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+    pathname === href ||
+    (href !== "/" &&
+      pathname.startsWith(`${href}/`) &&
+      !items.some(
+        (other) =>
+          other.href !== href &&
+          other.href.startsWith(`${href}/`) &&
+          (pathname === other.href || pathname.startsWith(`${other.href}/`))
+      ));
 
   return (
     <nav aria-label={title}>

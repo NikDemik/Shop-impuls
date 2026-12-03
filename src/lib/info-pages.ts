@@ -1,5 +1,6 @@
 export const INFO_PAGES = [
   { href: "/about", title: "О бренде ИМПУЛЬС" },
+  { href: "/about/legal", title: "Правовая информация" },
   { href: "/delivery", title: "Доставка и оплата" },
   { href: "/warranty", title: "Гарантия и сервис" },
   { href: "/contacts", title: "Контакты" },

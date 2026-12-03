@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Некорректный запрос" }, { status: 400 });
   }
 
-  const type = body.type === "B2B" ? "B2B" : "B2C";
+  const type = "B2B" as const;
   const customerName = String(body.customerName ?? "").trim();
   const phone = String(body.phone ?? "").trim();
   const email = String(body.email ?? "").trim();
@@ -27,17 +27,15 @@ export async function POST(req: NextRequest) {
   const city = String(body.city ?? "").trim();
   const address = String(body.address ?? "").trim();
   const delivery = body.delivery === "tc" ? "tc" : "pickup";
-  const payment = ["card", "receipt", "invoice"].includes(String(body.payment))
-    ? String(body.payment)
-    : "card";
+  const payment = "invoice";
   const comment = String(body.comment ?? "").trim();
   const rawItems = Array.isArray(body.items) ? (body.items as IncomingItem[]) : [];
 
   if (!customerName || !phone || !email) {
     return NextResponse.json({ error: "Заполните контактные данные" }, { status: 400 });
   }
-  if (type === "B2B" && (!companyName || !inn)) {
-    return NextResponse.json({ error: "Укажите реквизиты организации" }, { status: 400 });
+  if (!companyName || !inn) {
+    return NextResponse.json({ error: "Укажите реквизиты организации или ИП" }, { status: 400 });
   }
   if (delivery === "tc" && (!city || !address)) {
     return NextResponse.json({ error: "Укажите город и адрес доставки" }, { status: 400 });
@@ -67,11 +65,11 @@ export async function POST(req: NextRequest) {
   }
 
   const subtotal = items.reduce((s, it) => s + it.qty * it.unitPrice, 0);
-  const discount = type === "B2B" ? Math.round(subtotal * 0.05) : 0;
+  const discount = Math.round(subtotal * 0.05);
   const total = subtotal - discount;
 
   const user = await prisma.user.findUnique({ where: { id: session.uid } });
-  const orderType: "B2C" | "B2B" = user?.accountType === "B2B" || type === "B2B" ? "B2B" : "B2C";
+  const orderType = "B2B" as const;
 
   try {
     const order = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {

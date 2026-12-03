@@ -27,6 +27,14 @@ export function IconArrowRight({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
+export function IconArrowUp({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 19V5M6 11l6-6 6 6" />
+    </svg>
+  );
+}
+
 export function IconCheck({ className = "h-4 w-4" }: IconProps) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -265,15 +273,24 @@ export function IconImage({ className = "h-5 w-5" }: IconProps) {
   );
 }
 
-/** Логотип ИМПУЛЬС: оранжевая плита с тёмной линией импульса (стиль SQUADRO) */
+export function IconSearch({ className = "h-4 w-4" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.8-3.8" />
+    </svg>
+  );
+}
+
+/** Логотип ИМПУЛЬС: индустриальный модуль со скошенными углами и монограммой «И»-импульс */
 export function Logo({ className = "h-9 w-9" }: IconProps) {
   return (
-    <svg className={className} viewBox="0 0 40 40" fill="none">
-      <rect width="40" height="40" rx="2" fill="#f28232" />
+    <svg className={className} viewBox="0 0 40 40" fill="none" aria-hidden="true">
+      <path d="M7 2H33L38 7V33L33 38H7L2 33V7Z" fill="#f28232" />
       <path
-        d="M5 21h6l2.5-9 4 16 3.5-11 2 4H35"
+        d="M11 11V29L19.5 16L20.5 24L29 11V29"
         stroke="#0a0e14"
-        strokeWidth="2.4"
+        strokeWidth="3.4"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

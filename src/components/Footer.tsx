@@ -90,6 +90,7 @@ export default async function Footer() {
           </span>
           <nav className="flex flex-wrap gap-x-5 gap-y-1.5">
             <Link href="/about" className="transition hover:text-paper/70">О бренде</Link>
+            <Link href="/about/legal" className="transition hover:text-paper/70">Правовая информация</Link>
             <Link href="/contacts" className="transition hover:text-paper/70">Контакты</Link>
             <Link href="/privacy" className="transition hover:text-paper/70">Политика конфиденциальности</Link>
           </nav>

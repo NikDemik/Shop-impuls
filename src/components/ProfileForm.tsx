@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { updateProfileAction, type FormState } from "@/actions/auth";
 
 type Props = {
@@ -20,15 +20,15 @@ const inputCls =
 
 export default function ProfileForm({ user }: Props) {
   const [state, action, pending] = useActionState<FormState, FormData>(updateProfileAction, {});
-  const [type, setType] = useState<"B2C" | "B2B">(user.accountType);
 
   return (
     <form action={action} className="space-y-6">
+      <input type="hidden" name="accountType" value="B2B" />
       <div className="border border-line bg-white p-6">
-        <h2 className="text-lg font-bold">Личные данные</h2>
+        <h2 className="text-lg font-bold">Данные организации и контакты</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="text-xs font-semibold text-muted">Имя и фамилия *</span>
+            <span className="text-xs font-semibold text-muted">Контактное лицо (Имя и фамилия) *</span>
             <input name="name" required defaultValue={user.name} className={`mt-1.5 ${inputCls}`} />
           </label>
           <label className="block">
@@ -37,42 +37,16 @@ export default function ProfileForm({ user }: Props) {
           </label>
         </div>
 
-        <div className="mt-5">
-          <span className="text-xs font-semibold text-muted">Тип покупателя</span>
-          <div className="mt-2 grid grid-cols-2 gap-3">
-            {(
-              [
-                { v: "B2C", t: "Физическое лицо" },
-                { v: "B2B", t: "Организация" },
-              ] as const
-            ).map((o) => (
-              <button
-                key={o.v}
-                type="button"
-                onClick={() => setType(o.v)}
-                className={`border p-3.5 text-sm font-bold transition ${
-                  type === o.v ? "border-accent-400 bg-accent-400/5" : "border-line hover:border-accent-400/50"
-                }`}
-              >
-                {o.t}
-              </button>
-            ))}
-          </div>
-          <input type="hidden" name="accountType" value={type} />
+        <div className="mt-5 grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
+          <label className="block">
+            <span className="text-xs font-semibold text-muted">Организация или ИП</span>
+            <input name="companyName" defaultValue={user.companyName ?? ""} placeholder="ООО «...» или ИП ..." className={`mt-1.5 ${inputCls}`} />
+          </label>
+          <label className="block">
+            <span className="text-xs font-semibold text-muted">ИНН</span>
+            <input name="inn" defaultValue={user.inn ?? ""} className={`mt-1.5 ${inputCls}`} />
+          </label>
         </div>
-
-        {type === "B2B" && (
-          <div className="mt-5 grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
-            <label className="block">
-              <span className="text-xs font-semibold text-muted">Организация</span>
-              <input name="companyName" defaultValue={user.companyName ?? ""} className={`mt-1.5 ${inputCls}`} />
-            </label>
-            <label className="block">
-              <span className="text-xs font-semibold text-muted">ИНН</span>
-              <input name="inn" defaultValue={user.inn ?? ""} className={`mt-1.5 ${inputCls}`} />
-            </label>
-          </div>
-        )}
 
         <div className="mt-5 grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
           <label className="block">

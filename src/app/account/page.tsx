@@ -33,9 +33,7 @@ export default async function AccountOverview() {
         Здравствуйте, {session.name.split(" ")[0]}!
       </h1>
       <p className="mt-1.5 text-sm text-muted">
-        {session.accountType === "B2B"
-          ? "Аккаунт организации — заказы по счёту со скидкой 5%."
-          : "Здесь ваши заказы и данные аккаунта."}
+        Аккаунт организации (ИП / юрлицо) — заказы по счёту со скидкой 5%.
       </p>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-3">

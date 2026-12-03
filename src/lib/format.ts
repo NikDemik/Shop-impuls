@@ -74,8 +74,6 @@ export const DELIVERY_LABELS: Record<string, string> = {
 };
 
 export const PAYMENT_LABELS: Record<string, string> = {
-  card: "Банковской картой онлайн",
-  receipt: "При получении",
   invoice: "Счёт на оплату (безналичный расчёт)",
 };
 

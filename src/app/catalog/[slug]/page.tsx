@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import SeriesBrowser from "@/components/SeriesBrowser";
 import UpsImage from "@/components/UpsImage";
+import { getSeriesIllustration } from "@/lib/seriesImages";
 import JsonLd from "@/components/JsonLd";
 import { breadcrumbLd, SITE_URL } from "@/lib/seo";
 import { pluralModels, effectivePriceKopecks } from "@/lib/format";
@@ -95,7 +96,17 @@ export default async function SeriesPage({ params }: { params: Params }) {
             </div>
           </div>
           <div data-reveal="img" data-reveal-delay="150">
-            <UpsImage tone="dark" className="w-40 sm:w-48" />
+            {getSeriesIllustration(series.slug) ? (
+              <img
+                src={getSeriesIllustration(series.slug)!}
+                alt={`ИБП ИМПУЛЬС серия ${series.name}`}
+                width={208}
+                height={208}
+                className="h-44 w-44 object-contain sm:h-52 sm:w-52"
+              />
+            ) : (
+              <UpsImage tone="dark" className="w-40 sm:w-48" />
+            )}
           </div>
         </div>
       </section>
