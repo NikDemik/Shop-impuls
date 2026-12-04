@@ -3,7 +3,14 @@ import { prisma } from "@/lib/prisma";
 import { IconMail, IconPhone } from "@/components/icons";
 import HeaderBar from "@/components/HeaderBar";
 import type { CatalogCategory } from "@/components/CatalogMenu";
-import { SITE_EMAIL, SITE_PHONE, SITE_PHONE_HREF } from "@/lib/seo";
+import {
+  SITE_EMAIL,
+  SITE_MANAGER_EMAIL,
+  SITE_MESSENGER_PHONE,
+  SITE_MESSENGER_PHONE_HREF,
+  SITE_PHONE,
+  SITE_PHONE_HREF,
+} from "@/lib/seo";
 
 /**
  * Категории выпадающего меню «Каталог» — по диапазону мощности серий.
@@ -55,7 +62,7 @@ export default async function Header() {
     <>
       {/* Topline с контактами: не фиксируется, уезжает при скролле */}
       <div className="bg-brand-900 text-paper">
-        <div className="mx-auto flex h-9 max-w-site items-center justify-end gap-5 px-4 text-xs sm:px-6 lg:px-8">
+        <div className="mx-auto flex min-h-9 max-w-site flex-wrap items-center justify-end gap-x-5 gap-y-1 px-4 py-1.5 text-xs sm:px-6 lg:px-8">
           <a
             href={SITE_PHONE_HREF}
             className="flex items-center gap-1.5 text-paper/60 transition hover:text-accent-400"
@@ -64,11 +71,25 @@ export default async function Header() {
             {SITE_PHONE}
           </a>
           <a
+            href={SITE_MESSENGER_PHONE_HREF}
+            className="flex items-center gap-1.5 text-paper/60 transition hover:text-accent-400"
+          >
+            <IconPhone className="h-3.5 w-3.5" />
+            Месенджеры/Макс: {SITE_MESSENGER_PHONE}
+          </a>
+          <a
             href={`mailto:${SITE_EMAIL}`}
             className="flex items-center gap-1.5 text-paper/60 transition hover:text-accent-400"
           >
             <IconMail className="h-3.5 w-3.5" />
             {SITE_EMAIL}
+          </a>
+          <a
+            href={`mailto:${SITE_MANAGER_EMAIL}`}
+            className="flex items-center gap-1.5 text-paper/60 transition hover:text-accent-400"
+          >
+            <IconMail className="h-3.5 w-3.5" />
+            {SITE_MANAGER_EMAIL}
           </a>
         </div>
       </div>

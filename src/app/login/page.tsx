@@ -22,11 +22,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
             <LoginForm next={next} />
           </Suspense>
         </div>
-        <div className="mt-6 bg-paper p-4 text-xs leading-relaxed text-muted">
-          <span className="font-bold text-ink">Демо-доступы:</span><br />
-          Администратор: <span className="font-mono">admin@b2b-ups.ru / admin123</span><br />
-          Покупатель — зарегистрируйтесь на сайте.
-        </div>
       </div>
     </div>
   );

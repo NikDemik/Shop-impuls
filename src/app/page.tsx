@@ -12,7 +12,15 @@ import {
 } from "@/components/icons";
 import { SOLUTIONS } from "@/lib/solutions";
 import { effectivePriceKopecks } from "@/lib/format";
-import { SITE_ADDRESS, SITE_EMAIL, SITE_PHONE, SITE_PHONE_HREF } from "@/lib/seo";
+import {
+  SITE_ADDRESS,
+  SITE_EMAIL,
+  SITE_MANAGER_EMAIL,
+  SITE_MESSENGER_PHONE,
+  SITE_MESSENGER_PHONE_HREF,
+  SITE_PHONE,
+  SITE_PHONE_HREF,
+} from "@/lib/seo";
 
 export const metadata: Metadata = {
   description:
@@ -320,6 +328,9 @@ export default async function HomePage() {
                     <a href={SITE_PHONE_HREF} className="section-num mt-1.5 block text-3xl leading-none transition hover:text-accent-400">
                       {SITE_PHONE}
                     </a>
+                    <a href={SITE_MESSENGER_PHONE_HREF} className="mt-2 block text-base font-semibold transition hover:text-accent-400">
+                      Месенджеры/Макс: {SITE_MESSENGER_PHONE}
+                    </a>
                     <div className="mt-2 text-xs text-paper/45">пн–пт 9:00–18:00</div>
                   </div>
                   <div className="border-t border-white/10 pt-5">
@@ -327,9 +338,12 @@ export default async function HomePage() {
                     <a href={`mailto:${SITE_EMAIL}`} className="mt-1 block text-lg font-bold transition hover:text-accent-400">
                       {SITE_EMAIL}
                     </a>
+                    <a href={`mailto:${SITE_MANAGER_EMAIL}`} className="mt-1 block text-sm text-paper/75 transition hover:text-accent-400">
+                      Менеджер: {SITE_MANAGER_EMAIL}
+                    </a>
                   </div>
                   <div className="border-t border-white/10 pt-5">
-                    <div className="text-xs text-paper/45">Склад и шоурум</div>
+                    <div className="text-xs text-paper/45">Склад и офис</div>
                     <div className="mt-1 text-sm text-paper/75">
                       {SITE_ADDRESS}
                     </div>

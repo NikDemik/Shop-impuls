@@ -5,6 +5,9 @@ import {
   COMPANY_REQUISITES,
   SITE_ADDRESS,
   SITE_EMAIL,
+  SITE_MANAGER_EMAIL,
+  SITE_MESSENGER_PHONE,
+  SITE_MESSENGER_PHONE_HREF,
   SITE_PHONE,
   SITE_PHONE_HREF,
 } from "@/lib/seo";
@@ -66,18 +69,30 @@ export default async function Footer() {
           <div className="label-caps text-accent-400">Контакты</div>
           <ul className="mt-4 space-y-3 text-sm text-paper/70">
             <li className="flex items-center gap-2.5">
-              <IconPhone className="h-4 w-4 text-accent-400" />
+              <IconPhone className="h-4 w-4 shrink-0 text-accent-400" />
               <a href={SITE_PHONE_HREF} className="transition hover:text-accent-400">
                 {SITE_PHONE}
               </a>
             </li>
             <li className="flex items-center gap-2.5">
-              <IconMail className="h-4 w-4 text-accent-400" />
+              <IconPhone className="h-4 w-4 shrink-0 text-accent-400" />
+              <a href={SITE_MESSENGER_PHONE_HREF} className="transition hover:text-accent-400">
+                Месенджеры/Макс: {SITE_MESSENGER_PHONE}
+              </a>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <IconMail className="h-4 w-4 shrink-0 text-accent-400" />
               <a href={`mailto:${SITE_EMAIL}`} className="transition hover:text-accent-400">{SITE_EMAIL}</a>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <IconMail className="h-4 w-4 shrink-0 text-accent-400" />
+              <a href={`mailto:${SITE_MANAGER_EMAIL}`} className="transition hover:text-accent-400">
+                Менеджер: {SITE_MANAGER_EMAIL}
+              </a>
             </li>
             <li className="flex items-start gap-2.5">
               <IconPin className="mt-0.5 h-4 w-4 shrink-0 text-accent-400" />
-              <span>{SITE_ADDRESS}<br />склад и шоурум, пн–пт 9:00–18:00</span>
+              <span>{SITE_ADDRESS}<br />склад и офис, пн–пт 9:00–18:00</span>
             </li>
           </ul>
         </div>

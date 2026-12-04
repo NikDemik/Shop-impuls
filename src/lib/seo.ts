@@ -7,10 +7,13 @@ export const SITE_URL =
 export const SITE_NAME = "ИМПУЛЬС Маркет";
 export const SITE_TITLE = "ИМПУЛЬС — источники бесперебойного питания";
 export const SITE_EMAIL = "zakaz@b2b-ups.ru";
+export const SITE_MANAGER_EMAIL = "9670978122@mail.ru";
 export const SITE_ADMIN_EMAIL = "admin@b2b-ups.ru";
 // Источник телефона: /opt/project/data/Телефоны Альпарк.xlsx (направление ИБП), проверено 2026-12-01
 export const SITE_PHONE = "+7 (499) 322-77-09";
 export const SITE_PHONE_HREF = "tel:+74993227709";
+export const SITE_MESSENGER_PHONE = "+7 (967) 097-81-22";
+export const SITE_MESSENGER_PHONE_HREF = "tel:+79670978122";
 export const SITE_ADDRESS =
   "г. Долгопрудный, Лихачевский проспект, д. 46, строение 1, этаж 3, помещение №8";
 
@@ -69,18 +72,18 @@ export function organizationLd() {
       name: SITE_NAME,
       url: SITE_URL,
       logo: absUrl("/icon.svg"),
-      email: SITE_EMAIL,
-      telephone: SITE_PHONE,
+      email: [SITE_EMAIL, SITE_MANAGER_EMAIL],
+      telephone: [SITE_PHONE, SITE_MESSENGER_PHONE],
       address,
     },
     {
       "@context": "https://schema.org",
       "@type": "LocalBusiness",
-      name: `${SITE_NAME} — склад и шоурум`,
+      name: `${SITE_NAME} — склад и офис`,
       url: SITE_URL,
       image: absUrl("/icon.svg"),
-      email: SITE_EMAIL,
-      telephone: SITE_PHONE,
+      email: [SITE_EMAIL, SITE_MANAGER_EMAIL],
+      telephone: [SITE_PHONE, SITE_MESSENGER_PHONE],
       address,
       priceRange: "₽₽",
       openingHoursSpecification: [

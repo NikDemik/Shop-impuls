@@ -10,7 +10,14 @@ type Params = Promise<{ id: string }>;
 export default async function AdminOrderDetail({ params }: { params: Params }) {
   const order = await prisma.order.findUnique({
     where: { id: (await params).id },
-    include: { items: true, user: true },
+    include: {
+      items: {
+        include: {
+          product: { select: { article: true } },
+        },
+      },
+      user: true,
+    },
   });
   if (!order) notFound();
 
@@ -38,7 +45,10 @@ export default async function AdminOrderDetail({ params }: { params: Params }) {
             <div key={it.id} className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-4 last:border-0">
               <div className="flex-1">
                 <div className="text-sm font-medium leading-snug">{it.name}</div>
-                <div className="mt-0.5 font-mono text-xs text-muted">{it.code}</div>
+                <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-xs text-muted">
+                  {it.product?.article && <span>Артикул: {it.product.article}</span>}
+                  <span>{it.code}</span>
+                </div>
               </div>
               <div className="text-sm text-muted">{it.qty} × {formatPrice(it.priceKopecks)}</div>
               <div className="w-28 text-right text-sm font-bold">{formatPrice(it.qty * it.priceKopecks)}</div>

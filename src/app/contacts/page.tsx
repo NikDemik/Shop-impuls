@@ -6,6 +6,9 @@ import {
   SITE_ADDRESS,
   SITE_ADMIN_EMAIL,
   SITE_EMAIL,
+  SITE_MANAGER_EMAIL,
+  SITE_MESSENGER_PHONE,
+  SITE_MESSENGER_PHONE_HREF,
   SITE_PHONE,
   SITE_PHONE_HREF,
 } from "@/lib/seo";
@@ -13,7 +16,7 @@ import {
 export const metadata: Metadata = {
   title: "Контакты",
   description:
-    "Контакты ИМПУЛЬС Маркет: +7 (499) 322-77-09, zakaz@b2b-ups.ru. Офис и склад: г. Долгопрудный, Лихачевский проспект, д. 46, строение 1, этаж 3, помещение №8. Пн–пт 9:00–18:00.",
+    "Контакты ИМПУЛЬС Маркет: +7 (499) 322-77-09, Месенджеры/Макс: +7 (967) 097-81-22, zakaz@b2b-ups.ru, 9670978122@mail.ru. Офис и склад: г. Долгопрудный, Лихачевский проспект, д. 46, строение 1, этаж 3, помещение №8. Пн–пт 9:00–18:00.",
   alternates: { canonical: "/contacts" },
 };
 
@@ -36,9 +39,21 @@ export default function ContactsPage() {
                 — пн–пт, 9:00–18:00
               </p>
               <p>
+                Месенджеры/Макс:{" "}
+                <a href={SITE_MESSENGER_PHONE_HREF} className="font-bold text-accent-600">
+                  {SITE_MESSENGER_PHONE}
+                </a>
+              </p>
+              <p>
                 E-mail:{" "}
                 <a href={`mailto:${SITE_EMAIL}`} className="font-bold text-accent-600">
                   {SITE_EMAIL}
+                </a>
+              </p>
+              <p>
+                Почта менеджера:{" "}
+                <a href={`mailto:${SITE_MANAGER_EMAIL}`} className="font-bold text-accent-600">
+                  {SITE_MANAGER_EMAIL}
                 </a>
               </p>
               <p>

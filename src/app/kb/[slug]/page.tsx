@@ -4,7 +4,13 @@ import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
 import TextPageLayout from "@/components/TextPageLayout";
 import SideNav from "@/components/SideNav";
-import { breadcrumbLd, SITE_PHONE, SITE_PHONE_HREF } from "@/lib/seo";
+import {
+  breadcrumbLd,
+  SITE_MESSENGER_PHONE,
+  SITE_MESSENGER_PHONE_HREF,
+  SITE_PHONE,
+  SITE_PHONE_HREF,
+} from "@/lib/seo";
 import { getKbArticle, KB_ARTICLES } from "@/lib/kb";
 
 type Params = Promise<{ slug: string }>;
@@ -81,6 +87,9 @@ export default async function KbArticlePage({ params }: { params: Params }) {
         <div className="mt-4 flex flex-wrap gap-3 text-sm">
           <a href={SITE_PHONE_HREF} className="bg-accent-400 px-5 py-2.5 font-bold text-brand-950 transition hover:bg-accent-300">
             {SITE_PHONE}
+          </a>
+          <a href={SITE_MESSENGER_PHONE_HREF} className="border border-white/20 px-5 py-2.5 font-semibold transition hover:border-accent-400 hover:text-accent-400">
+            Месенджеры/Макс: {SITE_MESSENGER_PHONE}
           </a>
           <Link href="/catalog" className="border border-white/20 px-5 py-2.5 font-semibold transition hover:border-accent-400 hover:text-accent-400">
             Каталог ИБП

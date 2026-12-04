@@ -1,4 +1,11 @@
-import { COMPANY_REQUISITES, SITE_EMAIL, SITE_NAME, SITE_PHONE } from "@/lib/seo";
+import {
+  COMPANY_REQUISITES,
+  SITE_EMAIL,
+  SITE_MANAGER_EMAIL,
+  SITE_MESSENGER_PHONE,
+  SITE_NAME,
+  SITE_PHONE,
+} from "@/lib/seo";
 
 export type LegalSection = {
   id: string;
@@ -58,8 +65,8 @@ export const LEGAL_DOCS: LegalDoc[] = [
         id: "contacts",
         title: "Контакты",
         paragraphs: [
-          `Телефон: ${SITE_PHONE}.`,
-          `Электронная почта: ${SITE_EMAIL}.`,
+          `Телефон: ${SITE_PHONE}, Месенджеры/Макс: ${SITE_MESSENGER_PHONE}.`,
+          `Электронная почта: ${SITE_EMAIL}, ${SITE_MANAGER_EMAIL}.`,
           `Сайт интернет-магазина ${SITE_NAME}: b2b-ups.ru.`,
           "Рабочее время: понедельник — пятница, 09:00 — 18:00 по московскому времени.",
         ],
